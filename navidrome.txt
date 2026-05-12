@@ -1,0 +1,183 @@
+========================================
+CHULETA NAVIDROME + DOCKER EN UBUNTU
+========================================
+
+===========
+1. ACTUALIZAR SISTEMA
+===========
+
+sudo apt update && sudo apt upgrade -y
+
+
+===========
+2. INSTALAR DOCKER
+===========
+
+curl -fsSL https://get.docker.com | sh
+
+Verificar Docker:
+
+docker --version
+
+
+===========
+3. USAR DOCKER SIN SUDO (OPCIONAL)
+===========
+
+sudo usermod -aG docker $USER
+
+Aplicar cambios:
+
+newgrp docker
+
+
+===========
+4. CREAR CARPETAS NAVIDROME
+===========
+
+mkdir -p ~/navidrome/data
+mkdir -p ~/navidrome/music
+
+
+===========
+5. ENTRAR A LA CARPETA
+===========
+
+cd ~/navidrome
+
+
+===========
+6. CREAR docker-compose.yml
+===========
+
+nano docker-compose.yml
+
+
+===========
+7. CONTENIDO DEL docker-compose.yml
+===========
+
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    user: 1000:1000
+    ports:
+      - "4533:4533"
+    restart: unless-stopped
+    environment:
+      ND_SCANSCHEDULE: 1h
+      ND_LOGLEVEL: info
+      ND_SESSIONTIMEOUT: 24h
+    volumes:
+      - ./data:/data
+      - ./music:/music:ro
+
+
+===========
+8. GUARDAR ARCHIVO NANO
+===========
+
+CTRL + O
+ENTER
+CTRL + X
+
+
+===========
+9. INICIAR NAVIDROME
+===========
+
+docker compose up -d
+
+
+===========
+10. VERIFICAR CONTENEDOR
+===========
+
+docker ps
+
+
+===========
+11. ABRIR EN NAVEGADOR
+===========
+
+http://IP_DEL_SERVIDOR:4533
+
+Ejemplo:
+
+http://192.168.1.50:4533
+
+
+===========
+12. AGREGAR MUSICA
+===========
+
+Copiar canciones:
+
+cp -r /ruta/de/musica/* ~/navidrome/music/
+
+
+===========
+13. VER LOGS
+===========
+
+docker logs -f navidrome
+
+
+===========
+14. ACTUALIZAR NAVIDROME
+===========
+
+cd ~/navidrome
+
+docker compose pull
+
+docker compose up -d
+
+
+===========
+15. ABRIR PUERTO FIREWALL
+===========
+
+sudo ufw allow 4533/tcp
+
+
+===========
+16. DETENER NAVIDROME
+===========
+
+docker compose down
+
+
+===========
+17. REINICIAR NAVIDROME
+===========
+
+docker compose restart
+
+
+===========
+18. VER USO DE RECURSOS
+===========
+
+docker stats
+
+
+========================================
+RUTAS IMPORTANTES
+========================================
+
+Configuración:
+~/navidrome/data
+
+Música:
+~/navidrome/music
+
+
+========================================
+WEB OFICIAL
+========================================
+
+https://www.navidrome.org/
+
+========================================
